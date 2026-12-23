@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Меню</title>
+    <link rel="stylesheet" href="file.css">
+    <style>
+    </style>
+</head>
+<body class="background">
+
+    <div class="framePC">
+        <div class="frame_insidePC">
+            <div class="Screen">
+                <h1 class="diffcl_Text"># Выбор сложности</h1>
+                <hr>
+                <button class="bt_difficulty" data-level="easy"><span class="difficl_heading"># Easy</span><p class="difficl_info">[User 30]/[Computer 15]</p></button>
+                <button class="bt_difficulty" data-level="medium"><span class="difficl_heading"># Medium</span><p class="difficl_info">[User 30]/[Computer 30]</p></button>
+                <button class="bt_difficulty" data-level="hard"><span class="difficl_heading"># Hard</span><p class="difficl_info">[User 30]/[Computer 45]</p></button>
+                <button class="bt_difficulty" data-level="custom-toggle"><span class="difficl_heading"># Custom</span><p class="difficl_info">[# Настраиваемая #]</p></button>
+                <hr>
+                <div class="custom-panel" id="customPanel">
+                    <div class="row">
+                        <label>&gt; User:</label>
+                        <input type="number" id="userLimit" value="30" min="10">
+                    </div>
+                    <div class="row">
+                        <label>&gt; Computer:</label>
+                        <input type="number" id="programLimit" value="30" min="10">
+                    </div>
+                    <div class="togglerow" id="aiToggle">
+                        <span class="box"></span>
+                        <label>Умный ИИ</label>
+                    </div>
+                    <div class="buttons">
+                        <button id="customStart">[ Запустить ]</button>
+                        <button id="customCancel">[ Отмена ]</button>
+                    </div>
+                    <div class="custom-error" id="customError"></div>
+                </div>
+            </div>
+        </div>
+        <div class="brandPC">SCAM</div>
+    </div>
+
+    <script>
+        const customPanel = document.getElementById('customPanel');
+        const customError = document.getElementById('customError');
+        const aiToggle = document.getElementById('aiToggle');
+
+        async function start(payload) {
+            const res = await fetch('/api/difficulty', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) { alert('Ошибка запуска игры'); return; }
+            sessionStorage.setItem('gamePayload', JSON.stringify(payload));
+            window.location.href = '/game.html';
+        }
+
+        document.querySelectorAll('.bt_difficulty').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const level = btn.dataset.level;
+                if (level === 'custom-toggle') {
+                    customPanel.classList.toggle('visible');
+                    customError.textContent = '';
+                    return;
+                }
+                start({ level: level });
+            });
+        });
+
+        aiToggle.addEventListener('click', () => {
+            aiToggle.classList.toggle('on');
+            customPanel.classList.toggle('danger', aiToggle.classList.contains('on'));
+        });
+
+        document.getElementById('customStart').addEventListener('click', () => {
+            const u = parseInt(document.getElementById('userLimit').value, 10);
+            const p = parseInt(document.getElementById('programLimit').value, 10);
+            if (isNaN(u) || isNaN(p) || u < 10 || p < 10) {
+                customError.textContent = 'ОШИБКА: лимиты должны быть не меньше 10';
+                return;
+            }
+            const useOptimal = aiToggle.classList.contains('on');
+            start({ level: 'custom', userLimit: u, programLimit: p, useOptimal: useOptimal });
+        });
+
+        document.getElementById('customCancel').addEventListener('click', () => {
+            customPanel.classList.remove('visible');
+            customError.textContent = '';
+        });
+    </script>
+</body>
+</html>
