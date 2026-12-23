@@ -1,0 +1,399 @@
+
+@keyframes stripes-move {
+    from {transform: translateY(0);
+    }
+    to {transform: translateY(2.333%);
+    }
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+html {scrollbar-gutter: stable;}
+html, body {overflow-y: hidden;}
+
+body.background {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    }
+.background {
+    background: linear-gradient(to bottom, rgb(43, 43, 43), rgb(15, 15, 15));
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/ 
+hr {
+    border: none;
+    height: 3px;
+    margin: 20px 0px;
+    background: linear-gradient(to right, transparent 0%, rgb(55, 116, 39) 35%, transparent 100%);
+    box-shadow: 0 2px 8px rgba(162, 75, 75, 0.3);
+}
+.Screen {
+    position: relative;
+    width: 900px;
+    height: 700px;
+    margin-left: 0;
+    border-radius: 12px;
+    box-sizing: border-box;
+    overflow: hidden;
+    z-index: 1;
+    background: radial-gradient( ellipse at center, rgb(10, 31, 10) 0%, rgb(5, 16, 5) 70%, rgb(2, 8, 2) 100% );
+}
+.Screen::before {
+    content: "";
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 300%;
+    pointer-events: none;
+    background-image: repeating-linear-gradient( to bottom, rgba(255, 255, 255, 0.10) 0px, rgba(255, 255, 255, 0.10) 4px, transparent 4px, transparent 12px );
+    animation: stripes-move 6s linear infinite;
+}
+.GamePage .Screen {
+    padding: 30px 40px;
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.framePC {
+    margin-top: 40px;
+    padding: 45px 45px 30px 45px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgb(214, 210, 196) 0%, rgb(194, 189, 174) 60%, rgb(168, 163, 148) 100%);
+    box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.7), inset -3px -3px 6px rgba(0, 0, 0, 0.35), 0 25px 50px rgba(0, 0, 0, 0.6);
+}
+.frame_insidePC {
+    padding: 22px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, rgb(181, 176, 162) 0%, rgb(154, 149, 135) 100%);
+    box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.45), inset -2px -2px 3px rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.brandPC {
+    font-family: "Courier New", monospace;
+    font-size: 20px;
+    margin-top: 20px;
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+/*INDEX*/
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.diffcl_Text {
+    font-family: "Courier New", monospace;
+    color: rgb(51, 255, 102);
+    margin: 70px 0px 30px 20px;
+    text-shadow: 0 0 4px rgb(51, 255, 102), 0 0 10px rgba(51, 255, 102, 0.6), 0 0 20px rgba(51, 255, 102, 0.3);
+}
+.difficl_heading {
+    font-family: "Courier New", monospace;
+    font-size: 18px;
+    color: rgb(51, 255, 102);
+    text-shadow: 0 0 4px rgb(51, 255, 102), 0 0 10px rgba(51, 255, 102, 0.6), 0 0 20px rgba(51, 255, 102, 0.3);
+}
+.difficl_info {
+    font-family: "Courier New", monospace;
+    color: rgb(190, 190, 190);
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.bt_difficulty {
+    display: block;
+    width: 85%;
+    margin: 0 10px 20px 60px;
+    border: 2px solid rgb(50, 128, 82);
+    background: rgb(36, 70, 46);
+    text-align: left;
+}
+.bt_difficulty:hover {
+   border-color: rgb(117, 234, 102);
+   background: rgb(78, 121, 67);
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.custom-panel {
+    display: none;
+    width: 85%;
+    box-sizing: border-box;
+    margin: 10px 10px 20px 60px;
+    padding: 8px 16px 10px 16px;
+    border: 2px solid rgb(50, 128, 82);
+    background: rgb(36, 70, 46);
+    font-family: "Courier New", monospace;
+    color: rgb(51, 255, 102);
+    text-align: left;
+}
+.custom-panel.visible {
+    display: block;
+}
+.custom-panel .row {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   margin-bottom: 6px;
+}
+.custom-panel label {
+   font-size: 15px;
+   white-space: nowrap;
+   text-shadow: 0 0 4px rgb(51, 255, 102);
+}
+.custom-panel .row label {
+   width: 120px;
+}
+.custom-panel input {
+   width: 64px;
+   padding: 2px 8px;
+   border: 2px solid rgb(50, 128, 82);
+   background: rgb(4, 23, 10);
+   color: rgb(51, 255, 102);
+   font-family: inherit;
+   font-size: 15px;
+   text-align: center;
+   outline: none;
+}
+.custom-panel input:focus {
+   border-color: rgb(117, 234, 102);
+}
+.custom-panel .togglerow {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   margin-bottom: 8px;
+   cursor: pointer;
+   user-select: none;
+}
+.custom-panel .togglerow .box {
+   width: 14px;
+   height: 14px;
+   border: 2px solid rgb(50, 128, 82);
+   background: rgb(4, 23, 10);
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   font-weight: bold;
+   font-size: 12px;
+   line-height: 1;
+}
+.custom-panel .togglerow.on .box::after {
+   content: "X";
+}
+.custom-panel .togglerow.on .box {
+   border-color: rgb(117, 234, 102);
+   box-shadow: 0 0 8px rgba(51, 255, 102, 0.5);
+}
+.custom-panel .buttons {
+   display: flex;
+   gap: 8px;
+   justify-content: flex-end;
+}
+.custom-panel .buttons button {
+   padding: 4px 14px;
+   margin: 0;
+   border: 2px solid rgb(50, 128, 82);
+   background: rgb(20, 45, 28);
+   color: rgb(117, 234, 102);
+   font-family: inherit;
+   font-size: 14px;
+   text-shadow: 0 0 4px rgb(51, 255, 102);
+}
+.custom-panel .buttons button:hover {
+   border-color: rgb(117, 234, 102);
+   background: rgb(78, 121, 67);
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+/*[����� ��]*/
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.custom-panel.danger {
+    border-color: rgb(176, 48, 48);
+    background: rgb(82, 26, 26);
+}
+.custom-panel.danger label {
+    color: rgb(255, 102, 102);
+    text-shadow: 0 0 4px rgb(255, 51, 51);
+}
+.custom-panel.danger input {
+    border-color: rgb(176, 48, 48);
+    background: rgb(26, 4, 4);
+    color: rgb(255, 102, 102);
+}
+.custom-panel.danger input:focus {
+    border-color: rgb(255, 102, 102);
+}
+.custom-panel.danger .togglerow .box {
+    border-color: rgb(176, 48, 48);
+    background: rgb(26, 4, 4);
+}
+.custom-panel.danger .togglerow.on .box {
+    border-color: rgb(255, 102, 102);
+    box-shadow: 0 0 8px rgba(255, 80, 80, 0.5);
+}
+.custom-panel.danger .buttons button {
+    border-color: rgb(176, 48, 48);
+    background: rgb(64, 16, 16);
+    color: rgb(255, 102, 102);
+    text-shadow: 0 0 4px rgb(255, 51, 51);
+}
+.custom-panel.danger .buttons button:hover {
+    border-color: rgb(255, 102, 102);
+    background: rgb(122, 46, 46);
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+/*GAME*/
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.GamePage .g-title {
+    font-family: "Courier New", monospace;
+    color: rgb(51, 255, 102);
+    margin: 20px 0 10px 0;
+    text-shadow: 0 0 4px rgb(51, 255, 102), 0 0 10px rgba(51, 255, 102, 0.6), 0 0 20px rgba(51, 255, 102, 0.3);
+}
+.GamePage .g-badge {
+    font-family: "Courier New", monospace;
+    color: rgb(157, 255, 176);
+    margin: 0 0 16px 0;
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.GamePage .panel {
+    border: 2px solid rgb(50, 128, 82);
+    background: rgb(36, 70, 46);
+    font-family: "Courier New", monospace;
+    color: rgb(51, 255, 102);
+}
+.GamePage .score {
+    display: flex;
+    gap: 16px;
+    margin: 10px 0 12px 0;
+}
+.GamePage .score .panel {
+    flex: 1;
+    padding: 10px 16px;
+    text-align: center;
+}
+.GamePage .lbl {
+    font-size: 13px;
+    color: rgb(157, 255, 176);
+}
+.GamePage .val {
+    font-size: 30px;
+    font-weight: bold;
+    text-shadow: 0 0 6px rgb(51, 255, 102);
+}
+.GamePage .lim {
+    font-size: 12px;
+    color: rgb(176, 216, 184);
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.GamePage .slots {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    margin: 12px 0;
+}
+
+.GamePage .slot {
+    width: 85px;
+    height: 85px;
+    border: 2px solid rgb(50, 128, 82);
+    background: rgb(20, 45, 28);
+    color: rgb(51, 255, 102);
+    font-family: "Courier New", monospace;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s;
+}
+.GamePage .slot:hover:not(:disabled) {
+    border-color: rgb(117, 234, 102);
+    background: rgb(78, 121, 67);
+    transform: translateY(-3px);
+    box-shadow: 0 0 12px rgba(51, 255, 102, 0.5);
+}
+.GamePage .slot:disabled {
+    opacity: .45;
+    cursor: default;
+}
+.GamePage .slot.inspected {
+    border-style: dashed;
+    border-color: rgb(255, 209, 102);
+    color: rgb(255, 209, 102);
+}
+.GamePage .slot.you {
+    outline: 3px solid rgb(117, 234, 102);
+    border-color: rgb(117, 234, 102);
+    background: rgb(78, 121, 67);
+    box-shadow: 0 0 12px rgba(51, 255, 102, 0.5);
+}
+.GamePage .slot.you,
+.GamePage .slot.you.open-neg {
+    color: rgb(51, 255, 102);
+    text-shadow: 0 0 6px rgb(51, 255, 102);
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+/* --- ������ ��������� --- */
+
+.GamePage .msg {
+    padding: 12px 16px;
+    min-height: 52px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+/* --- ������ ������������� (����� 2 �� 2) --- */
+
+.GamePage .mods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+.GamePage .mods button {
+    padding: 10px 12px;
+    border: 2px solid rgb(50, 128, 82);
+    background: rgb(20, 45, 28);
+    color: rgb(51, 255, 102);
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+.GamePage .mods button:hover:not(:disabled) {
+    border-color: rgb(117, 234, 102);
+    background: rgb(78, 121, 67);
+}
+.GamePage .mods button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+.GamePage .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+.GamePage .actions button {
+    flex: 1;
+    padding: 10px;
+    display: none;
+    border: 2px solid rgb(50, 128, 82);
+    background: rgb(20, 45, 28);
+    color: rgb(51, 255, 102);
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    cursor: pointer;
+}
+.GamePage .actions button.show {
+    display: block;
+}
+.GamePage .actions button:hover {
+    border-color: rgb(117, 234, 102);
+    background: rgb(78, 121, 67);
+}
+.GamePage #pScore {
+    color: rgb(255, 102, 102);
+    text-shadow: 0 0 6px rgb(255, 51, 51);
+}
+.GamePage .slot.open-neg {
+    color: rgb(255, 85, 85);
+    border-color: rgb(255, 85, 85);
+    box-shadow: 0 0 10px rgba(255, 85, 85, 0.6);
+}
+.GamePage .slot.pc {
+    outline: 3px solid rgb(255, 85, 85);
+    border-color: rgb(176, 48, 48);
+    background: rgb(82, 26, 26);
+    color: rgb(255, 102, 102);
+    box-shadow: 0 0 12px rgba(255, 85, 85, 0.6);
+}

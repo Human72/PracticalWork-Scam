@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Игра</title>
+    <link rel="stylesheet" href="file.css">
+</head>
+<body class="background GamePage">
+    <div class="framePC">
+        <div class="frame_insidePC">
+            <div class="Screen">
+                <h1 class="g-title"># Игра</h1>
+                <div class="score">
+                    <div class="panel"><div class="lbl">User</div><div class="val" id="uScore">0</div><div class="lim" id="uLim"></div></div>
+                    <div class="panel"><div class="lbl">Computer</div><div class="val" id="pScore">0</div><div class="lim" id="pLim"></div></div>
+                </div>
+                <div class="slots">
+                    <button class="slot" data-slot="1">?</button>
+                    <button class="slot" data-slot="2">?</button>
+                    <button class="slot" data-slot="3">?</button>
+                </div>
+                <div class="panel msg" id="msg">Загрузка...</div>
+                <div class="mods">
+                    <button id="mCheck">Проверка [<span id="cCheck">0</span>]</button>
+                    <button id="mCooldown">Охлаждение [<span id="cCooldown">0</span>]</button>
+                    <button id="mSuggest">Внушение [<span id="cSuggest">0</span>]</button>
+                    <button id="mCoin">Монета [<span id="cCoin">0</span>]</button>
+                </div>
+                <div class="actions">
+                    <button id="btnRestart">Играть заново</button>
+                    <button id="btnMenu">Сменить сложность</button>
+                </div>
+                <hr>
+            </div>
+        </div>
+        <div class="brandPC">SCAM</div>
+    </div>
+
+    <script>
+        let busy = false, gameOver = false, inspectMode = false, coinMode = false, coinTarget = 0;
+        let lastPayload = null;
+
+        const slots = document.querySelectorAll('.slot');
+        const msg = document.getElementById('msg');
+        const btnRestart = document.getElementById('btnRestart');
+        const btnMenu = document.getElementById('btnMenu');
+
+        function cell(n) { return document.querySelector('.slot[data-slot="' + n + '"]'); }
+        function fmt(v) { return (v > 0 ? '+' : '') + v; }
+
+        function resetCells() {
+            slots.forEach(s => {
+                s.textContent = '?'; s.disabled = false;
+                s.classList.remove('open-neg', 'inspected', 'you', 'pc');
+            });
+            inspectMode = false; coinMode = false; coinTarget = 0;
+        }
+
+        function showEndButtons(show) {
+            btnRestart.classList.toggle('show', show);
+            btnMenu.classList.toggle('show', show);
+        }
+
+        function render(d) {
+            document.getElementById('uScore').textContent = d.userScore;
+            document.getElementById('pScore').textContent = d.programScore;
+            document.getElementById('uLim').textContent = '/ ' + d.userLimit;
+            document.getElementById('pLim').textContent = '/ ' + d.programLimit;
+            if (d.message) msg.textContent = d.message;
+            if (d.modifiers) {
+                document.getElementById('cCheck').textContent = d.modifiers.check;
+                document.getElementById('cCooldown').textContent = d.modifiers.cooldown;
+                document.getElementById('cSuggest').textContent = d.modifiers.suggest;
+                document.getElementById('cCoin').textContent = d.modifiers.coin;
+                document.getElementById('mCheck').disabled = d.modifiers.check <= 0 || gameOver;
+                document.getElementById('mCooldown').disabled = d.modifiers.cooldown <= 0 || gameOver;
+                document.getElementById('mSuggest').disabled = d.modifiers.suggest <= 0 || gameOver;
+                document.getElementById('mCoin').disabled = d.modifiers.coin <= 0 || gameOver;
+            }
+            if (d.gameOver) { gameOver = true; showEndButtons(true); slots.forEach(s => s.disabled = true); }
+        }
+
+        async function post(url, body) {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body || {})
+            });
+            const data = await res.json();
+            return { ok: res.ok, data: data };
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            lastPayload = JSON.parse(sessionStorage.getItem('gamePayload') || 'null');
+            const res = await fetch('/api/state');
+            const data = await res.json();
+            if (!data.gameStarted) { window.location.href = '/'; return; }
+            render(data);
+        });
+
+        slots.forEach(s => s.addEventListener('click', async () => {
+            if (busy || gameOver) return;
+            const slot = +s.dataset.slot;
+            if (inspectMode) {
+                busy = true;
+                const r = await post('/api/modifier/check', { slot: slot });
+                if (!r.ok) { alert(r.data.error); busy = false; inspectMode = false; return; }
+                cell(slot).textContent = fmt(r.data.value);
+                cell(slot).classList.add('inspected');
+                if (r.data.extraSlot > 0) {
+                    cell(r.data.extraSlot).textContent = fmt(r.data.extraValue);
+                    cell(r.data.extraSlot).classList.add('inspected');
+                    msg.textContent = 'Проверка: ячейка ' + slot + ' = ' + r.data.value +
+                        ', бонус: ячейка ' + r.data.extraSlot + ' = ' + r.data.extraValue;
+                } else {
+                    msg.textContent = 'Проверка: ячейка ' + slot + ' = ' + r.data.value;
+                }
+                render({ modifiers: r.data.modifiers });
+                inspectMode = false;
+                busy = false;
+                return;
+            }
+            await pick(slot);
+        }));
+
+        async function pick(slot) {
+            busy = true;
+            slots.forEach(x => x.disabled = true);
+            const r = await post('/api/pick', { slot: slot, coinActive: coinMode, coinTarget: coinTarget });
+            if (!r.ok) { alert(r.data.error); slots.forEach(x => x.disabled = false); busy = false; return; }
+            const d = r.data;
+
+            const u = cell(d.userPick);
+            u.classList.remove('inspected');
+            u.classList.add('you');
+            u.textContent = fmt(d.userVal);
+            if (d.userVal < 0) u.classList.add('open-neg');
+
+            const p = cell(d.programPick);
+            p.classList.remove('inspected');
+            p.classList.add('pc');
+            p.textContent = d.programPick2 ? '*' : fmt(d.programVal);
+            if (!d.programPick2 && d.programVal < 0) p.classList.add('open-neg');
+
+            if (d.programPick2) {
+                const p2 = cell(d.programPick2);
+                p2.classList.remove('inspected');
+                p2.classList.add('pc');
+                p2.textContent = fmt(d.programVal2);
+                if (d.programVal2 < 0) p2.classList.add('open-neg');
+            }
+
+            coinMode = false; coinTarget = 0;
+            render(d);
+            if (d.gameOver) { busy = false; return; }
+            setTimeout(() => { resetCells(); msg.textContent = 'Выберите одну из трёх ячеек'; busy = false; }, 2000);
+        }
+
+        document.getElementById('mCheck').addEventListener('click', () => {
+            if (busy || gameOver) return;
+            inspectMode = true;
+            msg.textContent = 'Проверка: выберите ячейку для вскрытия';
+        });
+
+        document.getElementById('mCooldown').addEventListener('click', async () => {
+            if (busy || gameOver) return;
+            busy = true;
+            const r = await post('/api/modifier/cooldown');
+            render(r.data);
+            busy = false;
+        });
+
+        document.getElementById('mSuggest').addEventListener('click', async () => {
+            if (busy || gameOver) return;
+            const r = await post('/api/modifier/suggest');
+            if (!r.ok) { alert(r.data.error); return; }
+            render(r.data);
+        });
+
+        document.getElementById('mCoin').addEventListener('click', () => {
+            if (busy || gameOver) return;
+            coinMode = true;
+            coinTarget = 0;
+            msg.textContent = 'Монета активна: выберите ячейку';
+        });
+
+        btnRestart.addEventListener('click', async () => {
+            if (!lastPayload) { window.location.href = '/'; return; }
+            const res = await fetch('/api/difficulty', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(lastPayload)
+            });
+            if (!res.ok) { alert('Ошибка перезапуска'); return; }
+            const data = await res.json();
+            gameOver = false; busy = false;
+            resetCells();
+            showEndButtons(false);
+            render(data);
+        });
+
+        btnMenu.addEventListener('click', () => { window.location.href = '/'; });
+    </script>
+</body>
+</html>
