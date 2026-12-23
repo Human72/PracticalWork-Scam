@@ -139,10 +139,18 @@ int main() {
 
     // --- Статика: index.html и file.css отдаются с диска ---
 
-    if (!svr.set_mount_point("/", "./")) {
-        std::cerr << "Ошибка: не удалось смонтировать папку ./\n";
-        return 1;
-    }
+  auto sendFile = [](const std::string& path, const std::string& type, httplib::Response& res) {
+    std::ifstream f(path, std::ios::binary);
+    if (!f) { res.status = 404; return; }
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    res.set_content(ss.str(), type);
+};
+
+svr.Get("/", [&](const httplib::Request&, httplib::Response& res) { sendFile("index.html", "text/html; charset=utf-8", res); });
+svr.Get("/index.html", [&](const httplib::Request&, httplib::Response& res) { sendFile("index.html", "text/html; charset=utf-8", res); });
+svr.Get("/game.html", [&](const httplib::Request&, httplib::Response& res) { sendFile("game.html", "text/html; charset=utf-8", res); });
+svr.Get("/file.css", [&](const httplib::Request&, httplib::Response& res) { sendFile("file.css", "text/css; charset=utf-8", res); });
 
     svr.Get("/api/state", [](const httplib::Request&, httplib::Response& res) {
         std::lock_guard<std::mutex> lk(mtx);
